@@ -255,17 +255,17 @@ class BasePOS(POSOperations):
     def _initialize_products(self):
         """Initialize default product catalog."""
         self._products = [
-            Product("P001", "Rice 1kg", 50.00, "Food", 100),
-            Product("P002", "Bread", 35.00, "Food", 50),
-            Product("P003", "Milk 1L", 45.00, "Beverages", 80),
-            Product("P004", "Coffee", 120.00, "Beverages", 40),
-            Product("P005", "Shampoo", 85.00, "Personal Care", 60),
-            Product("P006", "Soap", 25.00, "Personal Care", 100),
-            Product("P007", "Notebook", 15.00, "Stationery", 200),
-            Product("P008", "Pen", 10.00, "Stationery", 150),
-            Product("P009", "Canned Tuna", 35.00, "Food", 75),
-            Product("P010", "Soft Drink", 25.00, "Beverages", 90),
-        ]
+            Product("P001", "Milo", 10.00, "Beverages", 40),
+            Product("P002", "Youngs Twon Sardines", 26.00, "Food", 50),
+            Product("P003", "Bearbrand", 13.00, "Beverages", 45),
+            Product("P004", "Kopiko Blanca Twin pack", 16.00, "Beverages", 40),
+            Product("P005", "Shampoo", 8.00, "Personal Care", 60),
+            Product("P006", "Soap", 25.00, "Personal Care", 33),
+            Product("P007", "Lava Cake", 10.00, "Food", 55),
+            Product("P008", "Lucky 7 Carne Norte", 27.00, "Food", 150),
+            Product("P009", "Freska Tuna", 35.00, "Food", 35),
+            Product("P010", "Soft Drink", 15.00, "Beverages", 40),
+        ]   
 
     def get_categories(self) -> List[str]:
         return sorted(list(set(p.category for p in self._products)))
@@ -430,7 +430,7 @@ class POSController:
 # =============================================================================
 
 # Single user for authentication
-cashier_user = User("admin", "admin123", "Cashier")
+cashier_user = User("cashier", "1001", "Cashier")
 
 # Single POS system instance (single-user design)
 pos_system = POSSystem()
