@@ -255,17 +255,17 @@ class BasePOS(POSOperations):
     def _initialize_products(self):
         """Initialize default product catalog."""
         self._products = [
-            Product("P001", "Milo", 10.00, "Beverages", 40),
-            Product("P002", "Youngs Twon Sardines", 26.00, "Food", 50),
-            Product("P003", "Bearbrand", 13.00, "Beverages", 45),
-            Product("P004", "Kopiko Blanca Twin pack", 16.00, "Beverages", 40),
-            Product("P005", "Shampoo", 8.00, "Personal Care", 60),
-            Product("P006", "Soap", 25.00, "Personal Care", 33),
-            Product("P007", "Lava Cake", 10.00, "Food", 55),
-            Product("P008", "Lucky 7 Carne Norte", 27.00, "Food", 150),
-            Product("P009", "Freska Tuna", 35.00, "Food", 35),
-            Product("P010", "Soft Drink", 15.00, "Beverages", 40),
-        ]   
+            Product("P001", "Rice 1kg", 50.00, "Food", 100),
+            Product("P002", "Bread", 35.00, "Food", 50),
+            Product("P003", "Milk 1L", 45.00, "Beverages", 80),
+            Product("P004", "Coffee", 120.00, "Beverages", 40),
+            Product("P005", "Shampoo", 85.00, "Personal Care", 60),
+            Product("P006", "Soap", 25.00, "Personal Care", 100),
+            Product("P007", "Notebook", 15.00, "Stationery", 200),
+            Product("P008", "Pen", 10.00, "Stationery", 150),
+            Product("P009", "Canned Tuna", 35.00, "Food", 75),
+            Product("P010", "Soft Drink", 25.00, "Beverages", 90),
+        ]
 
     def get_categories(self) -> List[str]:
         return sorted(list(set(p.category for p in self._products)))
@@ -430,7 +430,21 @@ class POSController:
 # =============================================================================
 
 # Single user for authentication
-cashier_user = User("cashier", "1001", "Cashier")
+# Registered users list (supports multiple registrations)
+registered_users: List[User] = [
+    User("admin", "admin123", "Cashier")
+]
+
+def find_user(username: str) -> Optional[User]:
+    """Find a registered user by username."""
+    return next((u for u in registered_users if u.username == username), None)
+
+def register_user(username: str, password: str, full_name: str) -> bool:
+    """Register a new user if username is not taken."""
+    if find_user(username):
+        return False
+    registered_users.append(User(username, password, full_name))
+    return True
 
 # Single POS system instance (single-user design)
 pos_system = POSSystem()
@@ -454,15 +468,39 @@ def login():
     if request.method == "POST":
         username = request.form.get("username", "")
         password = request.form.get("password", "")
-        if cashier_user.authenticate(username, password):
+        user = find_user(username)
+        if user and user.authenticate(username, password):
             session["logged_in"] = True
-            session["username"] = cashier_user.username
+            session["username"] = user.username
             return redirect(url_for("sales"))
         else:
             error = "Invalid username or password"
     return render_template("login.html", error=error)
 
 
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    error = None
+    success = None
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+        full_name = request.form.get("full_name", "").strip()
+
+        if not username or not password or not full_name:
+            error = "All fields are required"
+        elif password != confirm_password:
+            error = "Passwords do not match"
+        elif len(password) < 4:
+            error = "Password must be at least 4 characters"
+        elif not register_user(username, password, full_name):
+            error = "Username already exists"
+        else:
+            success = "Registration successful! You can now login."
+    return render_template("register.html", error=error, success=success)
 @app.route("/logout", methods=["POST"])
 def logout():
     session.clear()
